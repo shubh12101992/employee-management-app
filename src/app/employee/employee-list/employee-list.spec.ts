@@ -105,6 +105,13 @@ describe('EmployeeList', () => {
     fixture.detectChanges();
   }
 
+  function employeeWithoutDepartment(employee: Employee) {
+    const professionalDetails = { ...employee.professionalDetails };
+    Reflect.deleteProperty(professionalDetails, 'department');
+
+    return { ...employee, professionalDetails };
+  }
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });
@@ -189,6 +196,69 @@ describe('EmployeeList', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.textContent).toContain('Priya Singh');
     expect(compiled.textContent).not.toContain('Rahul Sharma');
+  });
+
+  it('should search departments case-insensitively and ignore surrounding spaces', () => {
+    fixture.detectChanges();
+
+    searchFor('  qUaLiTy  ');
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.textContent).toContain('Priya Singh');
+    expect(compiled.textContent).not.toContain('Rahul Sharma');
+  });
+
+  it('should safely handle a null department during search', () => {
+    const employeeWithNullDepartment = {
+      ...mockEmployees[0],
+      professionalDetails: {
+        ...mockEmployees[0].professionalDetails,
+        department: null,
+      },
+    };
+    employeeServiceMock.getEmployees.mockReturnValue(
+      of([employeeWithNullDepartment]),
+    );
+
+    fixture.detectChanges();
+
+    expect(() => searchFor('marketing')).not.toThrow();
+    expect(fixture.nativeElement.textContent).toContain(
+      'No employees match your search.',
+    );
+  });
+
+  it('should safely handle a missing department during search', () => {
+    employeeServiceMock.getEmployees.mockReturnValue(
+      of([employeeWithoutDepartment(mockEmployees[0])]),
+    );
+
+    fixture.detectChanges();
+
+    expect(() => searchFor('marketing')).not.toThrow();
+    expect(fixture.nativeElement.textContent).toContain(
+      'No employees match your search.',
+    );
+  });
+
+  it('should search by name and email when department is missing', () => {
+    employeeServiceMock.getEmployees.mockReturnValue(
+      of([
+        employeeWithoutDepartment(mockEmployees[0]),
+        mockEmployees[1],
+      ]),
+    );
+    fixture.detectChanges();
+
+    searchFor('rahul');
+    let compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.textContent).toContain('Rahul Sharma');
+    expect(compiled.textContent).not.toContain('Priya Singh');
+
+    searchFor('rahul@gmail.com');
+    compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.textContent).toContain('Rahul Sharma');
+    expect(compiled.textContent).not.toContain('Priya Singh');
   });
 
   it('should filter without mutating the original employees array', () => {

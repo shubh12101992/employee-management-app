@@ -25,10 +25,14 @@ export class EmployeeList implements OnInit {
   get filteredEmployees(): Employee[] {
     const query = this.searchTerm.trim().toLowerCase();
 
-    return this.employees.filter(employee =>
-      employee.personalDetails.name.toLowerCase().includes(query) ||
-      employee.personalDetails.email.toLowerCase().includes(query)
-    );
+    return this.employees.filter(employee => {
+      const department = employee.professionalDetails?.department;
+
+      return employee.personalDetails.name.toLowerCase().includes(query) ||
+        employee.personalDetails.email.toLowerCase().includes(query) ||
+        (typeof department === 'string' &&
+          department.toLowerCase().includes(query));
+    });
   }
 
   ngOnInit(): void {

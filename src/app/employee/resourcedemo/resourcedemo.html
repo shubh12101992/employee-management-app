@@ -1,0 +1,28 @@
+<p>resourcedemo works!</p>
+<h2>Employee Resource Demo</h2>
+
+<label for="employeeId">Employee ID:</label>
+
+<input
+  id="employeeId"
+  type="text"
+  [value]="employeeId()"
+  (input)="employeeId.set(+$any($event.target).value)"
+/>
+
+@if (employeeResource.isLoading()) {
+  <p>Loading employee...</p>
+}
+
+@if (employeeResource.hasValue()) {
+  <h3>{{ employeeResource.value().personalDetails.name }}</h3>
+
+  <p>
+    Department:
+    {{ employeeResource.value().professionalDetails.department }}
+  </p>
+}
+
+@if (employeeResource.error(); as error) {
+  <p>Could not load employee: {{ error.message }}</p>
+}

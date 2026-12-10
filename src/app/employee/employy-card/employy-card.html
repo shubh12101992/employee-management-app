@@ -1,0 +1,56 @@
+
+<div class="employee-card">
+  <div class="card-header">
+    <div class="avatar">
+      {{ employee().personalDetails.name.charAt(0).toUpperCase() }}
+    </div>
+
+    <span
+      class="status-badge"
+      [class.active]="employee().status === 'Active'"
+      [class.inactive]="employee().status !== 'Active'"
+    >
+      {{ employee().status }}
+    </span>
+  </div>
+
+  <h3>{{ employee().personalDetails.name }}</h3>
+
+  <p class="role">
+    {{ employee().professionalDetails.role }}
+  </p>
+
+  <div class="details">
+    <p>
+      <span>Department</span>
+      <strong>{{ employee().professionalDetails.department }}</strong>
+    </p>
+
+    <p>
+      <span>Employee ID</span>
+      <strong>#{{ employee().id }}</strong>
+    </p>
+
+    <p>
+      <span>Location</span>
+      <strong>{{ employee().address }}</strong>
+    </p>
+  </div>
+  <button
+  type="button"
+  class="edit-button"
+  (click)="edit.emit(employee())"
+>
+  Edit Employee
+</button>
+<button
+  type="button"
+  class="select-button"
+  [class.selected]="selectedId() === employee().id"
+  (click)="selectEmployee()"
+>
+  {{ selectedId() === employee().id ? 'Selected ✓' : 'Select Employee' }}
+</button>
+</div>
+
+

@@ -1,0 +1,73 @@
+<h3>Employee List</h3>
+@if (isLoading) {
+  <p>Loading employees...</p>
+}
+
+@if (errorMessage) {
+  <p>{{ errorMessage }}</p>
+}
+
+@if (!isLoading && !errorMessage && employees.length === 0) {
+  <section class="empty-state">
+    <p>No employees found. Add an employee to get started.</p>
+    <button type="button" (click)="navigateToAddEmployee()">
+      Add Employee
+    </button>
+  </section>
+}
+
+@if (!isLoading && !errorMessage && employees.length > 0) {
+  <label for="employee-search">Search employees by name or email</label>
+  <input
+    id="employee-search"
+    type="search"
+    #searchInput
+    [value]="searchTerm"
+    (input)="searchTerm = searchInput.value"
+  >
+}
+
+@if (!isLoading && !errorMessage && employees.length > 0 && filteredEmployees.length === 0) {
+  <p role="status">No employees match your search.</p>
+}
+
+@if (!isLoading && !errorMessage && filteredEmployees.length > 0) {
+<table>
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Name</th>
+      <th>Email</th>
+      <th>Role</th>
+      <th>Department</th>
+      <th>Status</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    @for (employee of filteredEmployees; track employee.id) {
+      <tr>
+        <td>{{ employee.id }}</td>
+        <td>{{ employee.personalDetails.name }}</td>
+        <td>{{ employee.personalDetails.email }}</td>
+        <td>{{ employee.professionalDetails.role }}</td>
+        <td>{{ employee.professionalDetails.department }}</td>
+        <td>{{ employee.status }}</td>
+        <td>
+          <button type="button" (click)="editEmployee(employee.id)">
+            Edit
+          </button>
+
+          <button type="button" (click)="deleteEmployee(employee.id)">
+            Delete
+          </button>
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>
+}
+
+<app-resourcedemo></app-resourcedemo>
+<app-http-resource-demo></app-http-resource-demo>

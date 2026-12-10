@@ -1,0 +1,69 @@
+
+<h2>Signal Forms Demo</h2>
+
+<form (submit)="$event.preventDefault(); submitForm()">
+  <div>
+    <label for="name">Employee Name</label>
+    <input
+      id="name"
+      type="text"
+      [formField]="employeeForm.name"
+    />
+
+    @if (employeeForm.name().touched() &&
+         employeeForm.name().invalid()) {
+      <p class="error">Employee name is required.</p>
+    }
+  </div>
+
+  <div>
+    <label for="email">Email</label>
+    <input
+      id="email"
+      type="email"
+      [formField]="employeeForm.email"
+    />
+
+    @if (employeeForm.email().touched() &&
+         employeeForm.email().invalid()) {
+      <p class="error">Please enter a valid email address.</p>
+    }
+  </div>
+
+  <button type="submit">Submit</button>
+  
+<h2>Employee Skills</h2>
+
+@for (skill of employeeForm.skills; track skill; let i = $index) {
+  <div>
+    <label>Skill {{ i + 1 }}</label>
+
+    <input type="text" [formField]="skill" />
+
+    <button type="button" (click)="removeSkill(i)">
+      Remove
+    </button>
+  </div>
+}
+
+<button type="button" (click)="addSkill()">
+  Add Skill
+</button>
+
+<hr />
+
+<h3>Current Skills</h3>
+
+@for (skill of employeeModel().skills; track $index) {
+  <p>{{ skill }}</p>
+}
+
+<button type="button" (click)="submitForm()">
+  Submit
+</button>
+
+</form>
+
+<h3>Current form data</h3>
+<p>Name: {{ employeeModel().name }}</p>
+<p>Email: {{ employeeModel().email }}</p>

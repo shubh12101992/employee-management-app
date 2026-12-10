@@ -1,0 +1,81 @@
+{
+  "employees": [
+    {
+      "id": "101",
+      "employeeType": "Permanent",
+      "status": "Active",
+      "personalDetails": {
+        "name": "John",
+        "email": "john@example.com"
+      },
+      "professionalDetails": {
+        "role": "Angular Developer",
+        "experience": 7,
+        "department": "IT",
+        "minExperience": 5,
+        "maxExperience": 10
+      },
+      "address": {
+        "city": "Pune",
+        "state": "Maharashtra",
+        "pincode": "411001"
+      },
+      "skills": [
+        "Angular",
+        "TypeScript"
+      ],
+      "dynamicDetails": {
+        "programmingLanguage": "TypeScript"
+      }
+    },
+    {
+      "employeeType": "Manager",
+      "personalDetails": {
+        "name": "shubhangi Dhole",
+        "email": "shubhangidhole1993@gmail.com"
+      },
+      "professionalDetails": {
+        "role": "developer",
+        "experience": 5,
+        "department": "IT",
+        "minExperience": 5,
+        "maxExperience": 5
+      },
+      "address": {
+        "city": "pune",
+        "state": "Mharashtra",
+        "pincode": "22223455"
+      },
+      "skills": [
+        "sdds"
+      ],
+      "dynamicDetails": {},
+      "id": "aagEsRUpKmM",
+      "status": "Active"
+    },
+    {
+      "employeeType": "HR",
+      "personalDetails": {
+        "name": "zxxx",
+        "email": "shubhangidhole1993@gmail.com"
+      },
+      "professionalDetails": {
+        "role": "dscfv",
+        "experience": 2,
+        "department": "dff",
+        "minExperience": 2,
+        "maxExperience": 2
+      },
+      "address": {
+        "city": "xcdsc",
+        "state": "dcdsc",
+        "pincode": "344"
+      },
+      "skills": [],
+      "dynamicDetails": {},
+      "status": "Active",
+      "id": "0JQHjrfDJYM"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}

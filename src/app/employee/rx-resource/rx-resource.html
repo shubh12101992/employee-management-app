@@ -1,0 +1,15 @@
+ <button (click)="employeeId.set('102')">
+      Load Employee 102
+    </button>
+
+    @if (employee.isLoading()) {
+      <p>Loading employee...</p>
+    }
+
+    @if (employee.hasValue()) {
+      <h3>{{ employee.value().personalDetails.name  }}</h3>
+    }
+
+    @if (employee.error()) {
+      <p>Unable to load employee.</p>
+    }

@@ -1,0 +1,188 @@
+<h2>Edit Employee</h2>
+
+<form
+  [formGroup]="employeeForm"
+  (ngSubmit)="onSubmit()"
+>
+
+  <!-- Employee Information -->
+  <div class="form-section">
+
+    <h3>Employee Information</h3>
+
+    <div class="form-group">
+
+      <label>Employee Type</label>
+
+      <select formControlName="employeeType">
+        <option value="">Select Type</option>
+        <option value="Developer">Developer</option>
+        <option value="Manager">Manager</option>
+        <option value="HR">HR</option>
+      </select>
+
+    </div>
+
+  </div>
+
+
+  <!-- Personal Details -->
+  <div class="form-section">
+
+    <h3>Personal Details</h3>
+
+    <div formGroupName="personalDetails">
+
+      <div class="form-group">
+        <label>Name</label>
+        <input type="text" formControlName="name">
+      </div>
+
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" formControlName="email">
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- Professional Details -->
+  <div class="form-section">
+
+    <h3>Professional Details</h3>
+
+    <div formGroupName="professionalDetails">
+
+      <div class="form-group">
+        <label>Role</label>
+        <input type="text" formControlName="role">
+      </div>
+
+      <div class="form-group">
+        <label>Experience</label>
+        <input type="number" formControlName="experience">
+      </div>
+
+      <div class="form-group">
+        <label>Department</label>
+        <input type="text" formControlName="department">
+      </div>
+
+      <div class="form-group">
+        <label>Minimum Experience</label>
+        <input type="number" formControlName="minExperience">
+      </div>
+
+      <div class="form-group">
+        <label>Maximum Experience</label>
+        <input type="number" formControlName="maxExperience">
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- Address -->
+  <div class="form-section">
+
+    <h3>Address</h3>
+
+    <div formGroupName="address">
+
+      <div class="form-group">
+        <label>City</label>
+        <input type="text" formControlName="city">
+      </div>
+
+      <div class="form-group">
+        <label>State</label>
+        <input type="text" formControlName="state">
+      </div>
+
+      <div class="form-group">
+        <label>Pincode</label>
+        <input type="text" formControlName="pincode">
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- Skills -->
+  <div class="form-section">
+
+    <h3>Skills</h3>
+
+    <div formArrayName="skills">
+
+      @for (skill of skills.controls; track $index) {
+
+        <div class="skill-row">
+
+          <input
+            type="text"
+            [formControlName]="$index"
+          >
+
+          <button
+            type="button"
+            class="remove-btn"
+            (click)="removeSkill($index)"
+          >
+            Remove
+          </button>
+
+        </div>
+
+      }
+
+    </div>
+
+    <button
+      type="button"
+      class="add-skill-btn"
+      (click)="addskills()"
+    >
+      + Add Skill
+    </button>
+
+  </div>
+
+
+  <!-- Developer Details -->
+  @if (programmingLanguage) {
+
+    <div class="form-section">
+
+      <h3>Developer Details</h3>
+
+      <div class="form-group">
+
+        <label>Programming Language</label>
+
+        <input
+          type="text"
+          [formControl]="programmingLanguage"
+        >
+
+      </div>
+
+    </div>
+
+  }
+
+
+  <!-- Submit -->
+  <div class="submit-section">
+
+    <button type="submit" class="save-btn">
+      Update Employee
+    </button>
+
+  </div>
+
+</form>

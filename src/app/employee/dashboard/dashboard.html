@@ -1,0 +1,125 @@
+
+<div class="dashboard">
+  <header class="dashboard-header">
+    <div>
+      <p class="eyebrow">EMPLOYEE MANAGEMENT</p>
+      <h1>Employee Dashboard</h1>
+      <p class="subtitle">Manage your team in one place.</p>
+    </div>
+  </header>
+  
+
+  <section class="stats-grid">
+    <article class="stat-card">
+      <span class="stat-label">Total Employees</span>
+      <h2>{{ totalEmployeeCount() }}</h2>
+    </article>
+
+    <article class="stat-card active-stat">
+      <span class="stat-label">Active Employees</span>
+      <h2>{{ activeEmployeeCount() }}</h2>
+    </article>
+
+    <article class="stat-card inactive-stat">
+      <span class="stat-label">Inactive Employees</span>
+      <h2>{{ inactiveEmployeeCount() }}</h2>
+    </article>
+  </section>
+
+  <section class="employee-section">
+    <div class="section-header">
+      <div>
+        <h2>Our Employees</h2>
+        <p>Browse employees by department.</p>
+      </div>
+
+      <div class="filter-control">
+        <label for="department">Department</label>
+
+        <select
+          id="department"
+          [value]="selectedDepartment()"
+          (change)="selectedDepartment.set($any($event.target).value)"
+        >
+          <option value="All">All Departments</option>
+
+          @for (department of departments(); track department) {
+            <option [value]="department">{{ department }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    <div class="employee-grid">
+      @for (employee of filteredEmployees(); track employee.id) {
+        <div class="employee-item">
+          <app-employy-card [employee]="employee"
+          (edit)="onEditEmployee($event)"
+          [(selectedId)]="selectedEmployeeId" />
+
+          <div class="employee-actions">
+
+
+            <button
+              type="button"
+              class="status-button"
+              (click)="updateEmployeeStatus(
+                employee.id,
+                employee.status === 'Active' ? 'Inactive' : 'Active'
+              )"
+            >
+              {{ employee.status === 'Active' ? 'Deactivate' : 'Activate' }}
+            </button>
+          </div>
+        </div>
+      } @empty {
+        <p class="empty-state">No employees found.</p>
+      }
+    </div>
+
+    <button (click)="updateEmployeeStatus('101', 'Inactive')">
+  Deactivate John
+</button>
+
+<button (click)="updateEmployeeDepartment()">
+  Change John's Department to HR
+</button>
+
+<button (click)="markForCheck()">
+  Mark For Check
+</button>
+
+<button (click)="detectChanges()">
+  Detect Changes Now
+</button>
+// add button for detach reattach
+<button (click)="detachDashboard()">
+  Detach Dashboard
+</button>
+
+<button (click)="reattachDashboard()">
+  Reattach Dashboard
+</button>
+
+<button (click)="refreshDashboardNow()">
+  Refresh Dashboard Now
+</button>
+    @if (selectedEmployee(); as employee) {
+      <div class="selected-panel">
+        <h3>Selected Employee</h3>
+        <p><strong>Name:</strong> {{ employee.personalDetails.name }}</p>
+        <p>
+          <strong>Department:</strong>
+          {{ employee.professionalDetails.department }}
+        </p>
+        <p><strong>Status:</strong> {{ employee.status }}</p>
+      </div>
+    }
+  </section>
+</div>
+
+@defer (on viewport) {
+  <app-ai-summery />
+} @placeholder {
+  <p>AI Employee Summary will appear here when you scroll down.</p>
+}

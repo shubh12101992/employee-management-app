@@ -1,0 +1,431 @@
+<h2>Add Employee</h2>
+
+<form
+  [formGroup]="employeeForm"
+  (ngSubmit)="onSubmit()"
+>
+
+  <!-- ========================= -->
+  <!-- Employee Type -->
+  <!-- ========================= -->
+
+  <div class="form-section">
+
+    <h3>Employee Information</h3>
+
+    <div class="form-group">
+
+      <label>Employee Type</label>
+
+      <select
+        formControlName="employeeType"
+        (change)="addEmployeeTypeControl($any($event.target).value)"
+      >
+
+        <option value="">Select Type</option>
+        <option value="Developer">Developer</option>
+        <option value="Manager">Manager</option>
+        <option value="HR">HR</option>
+
+      </select>
+
+      @if (
+        employeeForm.get('employeeType')?.touched &&
+        employeeForm.get('employeeType')?.hasError('required')
+      ) {
+
+        <p class="error">
+          Employee type is required.
+        </p>
+
+      }
+
+    </div>
+
+  </div>
+
+
+  <!-- ========================= -->
+  <!-- Personal Details -->
+  <!-- ========================= -->
+
+  <div class="form-section">
+
+    <h3>Personal Details</h3>
+
+    <div formGroupName="personalDetails">
+
+      <div class="form-group">
+
+        <label>Name</label>
+
+        <input
+          type="text"
+          formControlName="name"
+        >
+
+        @if (
+          employeeForm.get('personalDetails.name')?.touched &&
+          employeeForm.get('personalDetails.name')?.hasError('required')
+        ) {
+
+          <p class="error">
+            Name is required.
+          </p>
+
+        }
+
+        @if (
+          employeeForm.get('personalDetails.name')?.touched &&
+          employeeForm.get('personalDetails.name')?.hasError('noNumbers')
+        ) {
+
+          <p class="error">
+            Name should not contain numbers.
+          </p>
+
+        }
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label>Email</label>
+
+        <input
+          type="email"
+          formControlName="email"
+        >
+
+        @if (
+          employeeForm.get('personalDetails.email')?.touched &&
+          employeeForm.get('personalDetails.email')?.hasError('required')
+        ) {
+
+          <p class="error">
+            Email is required.
+          </p>
+
+        }
+
+        @if (
+          employeeForm.get('personalDetails.email')?.touched &&
+          employeeForm.get('personalDetails.email')?.hasError('email')
+        ) {
+
+          <p class="error">
+            Please enter a valid email.
+          </p>
+
+        }
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- ========================= -->
+  <!-- Professional Details -->
+  <!-- ========================= -->
+
+  <div class="form-section">
+
+    <h3>Professional Details</h3>
+
+    <div formGroupName="professionalDetails">
+
+
+      <div class="form-group">
+
+        <label>Role</label>
+
+        <input
+          type="text"
+          formControlName="role"
+        >
+
+        @if (
+          employeeForm.get('professionalDetails.role')?.touched &&
+          employeeForm.get('professionalDetails.role')?.hasError('required')
+        ) {
+
+          <p class="error">
+            Role is required.
+          </p>
+
+        }
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label>Experience</label>
+
+        <input
+          type="number"
+          formControlName="experience"
+        >
+
+        @if (
+          employeeForm.get('professionalDetails.experience')?.touched &&
+          employeeForm.get('professionalDetails.experience')?.hasError('min')
+        ) {
+
+          <p class="error">
+            Experience must be at least 1 year.
+          </p>
+
+        }
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label>Department</label>
+
+        <input
+          type="text"
+          formControlName="department"
+        >
+
+        @if (
+          employeeForm.get('professionalDetails.department')?.touched &&
+          employeeForm.get('professionalDetails.department')?.hasError('required')
+        ) {
+
+          <p class="error">
+            Department is required.
+          </p>
+
+        }
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label>Minimum Experience</label>
+
+        <input
+          type="number"
+          formControlName="minExperience"
+        >
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label>Maximum Experience</label>
+
+        <input
+          type="number"
+          formControlName="maxExperience"
+        >
+
+      </div>
+
+
+      <!-- Cross-field error -->
+
+      @if (
+        employeeForm.get('professionalDetails')?.touched &&
+        employeeForm.get('professionalDetails')
+          ?.hasError('invalidExperienceRange')
+      ) {
+
+        <p class="error">
+          Maximum experience cannot be less than minimum experience.
+        </p>
+
+      }
+
+    </div>
+
+  </div>
+
+
+  <!-- ========================= -->
+  <!-- Address -->
+  <!-- ========================= -->
+
+  <div class="form-section">
+
+    <h3>Address</h3>
+
+    <div formGroupName="address">
+
+
+      <div class="form-group">
+
+        <label>City</label>
+
+        <input
+          type="text"
+          formControlName="city"
+        >
+
+        @if (
+          employeeForm.get('address.city')?.touched &&
+          employeeForm.get('address.city')?.hasError('required')
+        ) {
+
+          <p class="error">
+            City is required.
+          </p>
+
+        }
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label>State</label>
+
+        <input
+          type="text"
+          formControlName="state"
+        >
+
+        @if (
+          employeeForm.get('address.state')?.touched &&
+          employeeForm.get('address.state')?.hasError('required')
+        ) {
+
+          <p class="error">
+            State is required.
+          </p>
+
+        }
+
+      </div>
+
+
+      <div class="form-group">
+
+        <label>Pincode</label>
+
+        <input
+          type="text"
+          formControlName="pincode"
+        >
+
+        @if (
+          employeeForm.get('address.pincode')?.touched &&
+          employeeForm.get('address.pincode')?.hasError('required')
+        ) {
+
+          <p class="error">
+            Pincode is required.
+          </p>
+
+        }
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- ========================= -->
+  <!-- Skills -->
+  <!-- ========================= -->
+
+  <div class="form-section">
+
+    <h3>Skills</h3>
+
+    <div formArrayName="skills">
+
+      @for (
+        skill of skills.controls;
+        track $index
+      ) {
+
+        <div class="skill-row">
+
+          <input
+            type="text"
+            [formControlName]="$index"
+          >
+
+          <button
+            type="button"
+            (click)="removeSkill($index)"
+          >
+            Remove
+          </button>
+
+        </div>
+
+      }
+
+    </div>
+
+    <button
+      type="button"
+      (click)="addskills()"
+    >
+      + Add Skill
+    </button>
+
+  </div>
+
+
+  <!-- ========================= -->
+  <!-- Programming Language -->
+  <!-- ========================= -->
+
+  @if (programmingLanguage) {
+
+    <div class="form-section">
+
+      <h3>Developer Details</h3>
+
+      <div class="form-group">
+
+        <label>Programming Language</label>
+
+        <input
+          type="text"
+          [formControl]="programmingLanguage"
+        >
+
+        @if (
+          programmingLanguage.touched &&
+          programmingLanguage.hasError('required')
+        ) {
+
+          <p class="error">
+            Programming language is required.
+          </p>
+
+        }
+
+      </div>
+
+    </div>
+
+  }
+
+
+  <!-- ========================= -->
+  <!-- Submit -->
+  <!-- ========================= -->
+
+  <div class="submit-section">
+
+    <button type="submit">
+      Save Employee
+    </button>
+
+  </div>
+
+</form>

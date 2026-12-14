@@ -1,6 +1,33 @@
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: 8px; border: 1px solid #ddd; text-align: left; }
 
+.export-button {
+  margin-bottom: 1rem;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+}
+
+.export-button:disabled {
+  cursor: not-allowed;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.pagination button {
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+}
+
+.pagination button:disabled {
+  cursor: not-allowed;
+}
+
 .empty-state {
   padding: 1rem 0;
 }

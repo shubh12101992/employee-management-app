@@ -8,6 +8,7 @@ import { vi } from 'vitest';
 import { API_URL } from '../../app.token';
 import { EmployeeService } from '../../employee';
 import { Employee } from '../../employee.model';
+import { CsvExportService } from '../csv-export.service';
 import { EmployeeList } from './employee-list';
 
 describe('EmployeeList', () => {
@@ -19,6 +20,9 @@ describe('EmployeeList', () => {
   };
   let routerMock: {
     navigate: ReturnType<typeof vi.fn>;
+  };
+  let csvExportServiceMock: {
+    exportEmployees: ReturnType<typeof vi.fn>;
   };
 
   const mockEmployees: Employee[] = [
@@ -72,6 +76,22 @@ describe('EmployeeList', () => {
     },
   ];
 
+  function employeesForCount(count: number): Employee[] {
+    return Array.from({ length: count }, (_, index) => {
+      const employee = mockEmployees[index % mockEmployees.length];
+      const number = index + 1;
+
+      return {
+        ...employee,
+        id: `${number}`,
+        personalDetails: {
+          name: `Employee ${number}`,
+          email: `employee${number}@example.com`,
+        },
+      };
+    });
+  }
+
   beforeEach(async () => {
     employeeServiceMock = {
       getEmployees: vi.fn().mockReturnValue(of(mockEmployees)),
@@ -79,6 +99,9 @@ describe('EmployeeList', () => {
     };
     routerMock = {
       navigate: vi.fn(),
+    };
+    csvExportServiceMock = {
+      exportEmployees: vi.fn(),
     };
 
     await TestBed.configureTestingModule({
@@ -88,6 +111,7 @@ describe('EmployeeList', () => {
         provideHttpClientTesting(),
         { provide: API_URL, useValue: 'http://localhost:3000/employees' },
         { provide: EmployeeService, useValue: employeeServiceMock },
+        { provide: CsvExportService, useValue: csvExportServiceMock },
         { provide: Router, useValue: routerMock },
       ],
     }).compileComponents();
@@ -141,6 +165,7 @@ describe('EmployeeList', () => {
     );
     expect(compiled.querySelector('#employee-search')).toBeNull();
     expect(compiled.textContent).not.toContain('No employees match your search.');
+    expect(compiled.querySelector('.pagination')).toBeNull();
   });
 
   it('should display an error state when loading employees fails', () => {
@@ -167,6 +192,97 @@ describe('EmployeeList', () => {
     expect(compiled.querySelector('table')).toBeNull();
   });
 
+  it('should export all employees and show success feedback', () => {
+    fixture.detectChanges();
+    const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => {});
+
+    (fixture.nativeElement as HTMLElement)
+      .querySelector<HTMLButtonElement>('.export-button')!
+      .click();
+
+    expect(csvExportServiceMock.exportEmployees).toHaveBeenCalledWith(
+      mockEmployees,
+    );
+    expect(alertSpy).toHaveBeenCalledWith('Employees exported successfully.');
+  });
+
+  it('should export only filtered employees when a search is active', () => {
+    fixture.detectChanges();
+    searchFor('priya');
+    const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => {});
+
+    (fixture.nativeElement as HTMLElement)
+      .querySelector<HTMLButtonElement>('.export-button')!
+      .click();
+
+    expect(csvExportServiceMock.exportEmployees).toHaveBeenCalledWith([
+      mockEmployees[1],
+    ]);
+    expect(alertSpy).toHaveBeenCalledWith('Employees exported successfully.');
+  });
+
+  it('should not export when the employee list is empty', () => {
+    employeeServiceMock.getEmployees.mockReturnValue(of([]));
+    fixture.detectChanges();
+    const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => {});
+
+    (fixture.nativeElement as HTMLElement)
+      .querySelector<HTMLButtonElement>('.export-button')!
+      .click();
+
+    expect(csvExportServiceMock.exportEmployees).not.toHaveBeenCalled();
+    expect(alertSpy).toHaveBeenCalledWith('No employees available to export.');
+  });
+
+  it('should not export when a search has no matching employees', () => {
+    fixture.detectChanges();
+    searchFor('not found');
+    const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => {});
+
+    (fixture.nativeElement as HTMLElement)
+      .querySelector<HTMLButtonElement>('.export-button')!
+      .click();
+
+    expect(csvExportServiceMock.exportEmployees).not.toHaveBeenCalled();
+    expect(alertSpy).toHaveBeenCalledWith('No employees match your search.');
+  });
+
+  it('should show error feedback when CSV export fails', () => {
+    fixture.detectChanges();
+    csvExportServiceMock.exportEmployees.mockImplementation(() => {
+      throw new Error('Download failed');
+    });
+    const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    (fixture.nativeElement as HTMLElement)
+      .querySelector<HTMLButtonElement>('.export-button')!
+      .click();
+
+    expect(alertSpy).toHaveBeenCalledWith(
+      'Unable to export employees. Please try again.',
+    );
+  });
+
+  it('should disable export while loading and after an API error', () => {
+    employeeServiceMock.getEmployees.mockReturnValue(new Subject<Employee[]>());
+    fixture.detectChanges();
+
+    let exportButton = (fixture.nativeElement as HTMLElement)
+      .querySelector<HTMLButtonElement>('.export-button')!;
+    expect(exportButton.disabled).toBe(true);
+
+    employeeServiceMock.getEmployees.mockReturnValue(
+      throwError(() => new HttpErrorResponse({ status: 500 })),
+    );
+    fixture = TestBed.createComponent(EmployeeList);
+    fixture.detectChanges();
+
+    exportButton = (fixture.nativeElement as HTMLElement)
+      .querySelector<HTMLButtonElement>('.export-button')!;
+    expect(exportButton.disabled).toBe(true);
+  });
+
   it('should display employee details in the table', () => {
     fixture.detectChanges();
 
@@ -176,6 +292,109 @@ describe('EmployeeList', () => {
     expect(compiled.textContent).toContain('rahul@gmail.com');
     expect(compiled.textContent).toContain('Frontend Developer');
     expect(compiled.textContent).toContain('Priya Singh');
+  });
+
+  it('should show only the first ten employees initially', () => {
+    employeeServiceMock.getEmployees.mockReturnValue(of(employeesForCount(21)));
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    const rows = compiled.querySelectorAll('tbody tr');
+
+    expect(rows).toHaveLength(10);
+    expect(rows[0].textContent).toContain('Employee 1');
+    expect(rows[9].textContent).toContain('Employee 10');
+    expect(compiled.querySelector('.pagination')?.textContent).toContain(
+      'Page 1 of 3',
+    );
+    expect(
+      compiled.querySelector<HTMLButtonElement>('.pagination button')?.disabled,
+    ).toBe(true);
+  });
+
+  it('should navigate between pages and disable controls at the boundaries', () => {
+    employeeServiceMock.getEmployees.mockReturnValue(of(employeesForCount(21)));
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    const buttons = compiled.querySelectorAll<HTMLButtonElement>(
+      '.pagination button',
+    );
+
+    buttons[1].click();
+    fixture.detectChanges();
+    expect(compiled.querySelector('.pagination')?.textContent).toContain(
+      'Page 2 of 3',
+    );
+    expect(compiled.querySelector('tbody')?.textContent).toContain('Employee 11');
+    expect(compiled.querySelector('tbody')?.textContent).toContain('Employee 20');
+
+    buttons[1].click();
+    fixture.detectChanges();
+    expect(compiled.querySelector('.pagination')?.textContent).toContain(
+      'Page 3 of 3',
+    );
+    expect(compiled.querySelectorAll('tbody tr')).toHaveLength(1);
+    expect(compiled.querySelector('tbody')?.textContent).toContain('Employee 21');
+    expect(buttons[1].disabled).toBe(true);
+
+    buttons[0].click();
+    fixture.detectChanges();
+    expect(compiled.querySelector('.pagination')?.textContent).toContain(
+      'Page 2 of 3',
+    );
+    expect(buttons[0].disabled).toBe(false);
+  });
+
+  it('should reset to the first page when the search changes', () => {
+    employeeServiceMock.getEmployees.mockReturnValue(of(employeesForCount(25)));
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+    const nextButton = compiled.querySelectorAll<HTMLButtonElement>(
+      '.pagination button',
+    )[1];
+
+    nextButton.click();
+    fixture.detectChanges();
+    nextButton.click();
+    fixture.detectChanges();
+    expect(compiled.querySelector('.pagination')?.textContent).toContain(
+      'Page 3 of 3',
+    );
+
+    searchFor('employee 25');
+
+    expect(compiled.querySelector('.pagination')).toBeNull();
+    expect(compiled.querySelector('tbody')?.textContent).toContain('Employee 25');
+    expect(compiled.querySelectorAll('tbody tr')).toHaveLength(1);
+    expect(component.currentPage).toBe(1);
+  });
+
+  it('should move back to the last valid page after deleting its only employee', () => {
+    employeeServiceMock.getEmployees.mockReturnValue(of(employeesForCount(21)));
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+    const nextButton = compiled.querySelectorAll<HTMLButtonElement>(
+      '.pagination button',
+    )[1];
+
+    nextButton.click();
+    fixture.detectChanges();
+    nextButton.click();
+    fixture.detectChanges();
+
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    vi.spyOn(window, 'alert').mockImplementation(() => {});
+    compiled
+      .querySelector<HTMLButtonElement>('tbody tr button:last-child')!
+      .click();
+    fixture.detectChanges();
+
+    expect(component.currentPage).toBe(2);
+    expect(compiled.querySelector('.pagination')?.textContent).toContain(
+      'Page 2 of 2',
+    );
+    expect(compiled.querySelectorAll('tbody tr')).toHaveLength(10);
   });
 
   it('should search names case-insensitively and ignore surrounding spaces', () => {

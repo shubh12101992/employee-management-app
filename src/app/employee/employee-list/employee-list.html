@@ -1,4 +1,14 @@
 <h3>Employee List</h3>
+<button
+  type="button"
+  class="export-button"
+  aria-label="Export employees as CSV"
+  [disabled]="isLoading || !!errorMessage"
+  (click)="exportEmployees()"
+>
+  Export CSV
+</button>
+
 @if (isLoading) {
   <p>Loading employees...</p>
 }
@@ -23,7 +33,7 @@
     type="search"
     #searchInput
     [value]="searchTerm"
-    (input)="searchTerm = searchInput.value"
+    (input)="onSearchChange(searchInput.value)"
   >
 }
 
@@ -46,7 +56,7 @@
   </thead>
 
   <tbody>
-    @for (employee of filteredEmployees; track employee.id) {
+    @for (employee of paginatedEmployees; track employee.id) {
       <tr>
         <td>{{ employee.id }}</td>
         <td>{{ employee.personalDetails.name }}</td>
@@ -67,6 +77,26 @@
     }
   </tbody>
 </table>
+}
+
+@if (!isLoading && !errorMessage && totalPages > 1) {
+  <nav class="pagination" aria-label="Employee list pages">
+    <button
+      type="button"
+      (click)="goToPreviousPage()"
+      [disabled]="currentPage === 1"
+    >
+      Previous
+    </button>
+    <span aria-live="polite">Page {{ currentPage }} of {{ totalPages }}</span>
+    <button
+      type="button"
+      (click)="goToNextPage()"
+      [disabled]="currentPage === totalPages"
+    >
+      Next
+    </button>
+  </nav>
 }
 
 <app-resourcedemo></app-resourcedemo>
